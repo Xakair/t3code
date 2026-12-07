@@ -9,10 +9,12 @@ interface HubState {
   /** scopedProjectKey -> scopedThreadKey of that project's companion thread. */
   readonly companions: Readonly<Record<string, string>>;
   readonly companionImage: string | null;
+  /** Branch keys (`projectKey|branch`) the user chose to leave behind. */
+  readonly parkedBranches: ReadonlyArray<string>;
 }
 
 const STORAGE_KEY = "t3hub:state:v1";
-const EMPTY: HubState = { companions: {}, companionImage: null };
+const EMPTY: HubState = { companions: {}, companionImage: null, parkedBranches: [] };
 
 let state: HubState = read();
 const listeners = new Set<() => void>();
@@ -26,6 +28,9 @@ function read(): HubState {
       companions:
         parsed.companions && typeof parsed.companions === "object" ? parsed.companions : {},
       companionImage: typeof parsed.companionImage === "string" ? parsed.companionImage : null,
+      parkedBranches: Array.isArray(parsed.parkedBranches)
+        ? parsed.parkedBranches.filter((key) => typeof key === "string")
+        : [],
     };
   } catch {
     return EMPTY;
@@ -70,6 +75,11 @@ export function companionProjectKeyFor(hub: HubState, threadKey: string): string
 
 export function setCompanionImage(image: string | null) {
   write({ ...state, companionImage: image });
+}
+
+export function setBranchParked(branchKey: string, parked: boolean) {
+  const rest = state.parkedBranches.filter((key) => key !== branchKey);
+  write({ ...state, parkedBranches: parked ? [...rest, branchKey] : rest });
 }
 
 export const COMPANION_ROLE_PROMPT = `You are my companion for this project. I mostly talk to you, often by voice, so keep replies short and conversational.

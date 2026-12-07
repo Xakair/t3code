@@ -1,15 +1,20 @@
 # Fork notes: T3 Code + Hub
 
-This fork adds a **Hub**: one companion thread per project that you talk to (type or dictate), with the project's other threads on the left and what the agents know about the project on the right.
+This fork adds a **Hub**: each project gets one **main thread** you talk to (type or dictate). It spins work off into separate threads and keeps track of where the project is heading.
 
 ## How it works
 
-- Open the Hub from the house icon at the bottom of the sidebar (`/hub`). Pick a project and start talking. That creates the project's **companion thread**, seeded with a short role prompt that tells it to spin work off into separate threads and to keep `.t3/brief.md` current.
-- The companion is a normal T3 Code thread, so dictation, models, approvals and everything else work unchanged. The Hub only wraps it with:
-  - **left**: the project's other threads, grouped into Needs you / Working / Recent, with a copy-ID button on each row
-  - **center**: the companion picture (click to use your own image, right-click to reset) and the project direction, read from `.t3/brief.md`
-  - **right**: the full brief ("What it knows") and the branches that threads are on (conceptual for now)
-- Which thread is a project's companion is stored in this browser's localStorage (`t3hub:state:v1`).
+- Open the Hub from the house icon at the bottom of the sidebar (`/hub`). Pick a project and start talking. That creates the project's main thread, seeded with a short role prompt that tells it to spin work off into separate threads and to keep `.t3/brief.md` current.
+- The main thread is a normal T3 Code thread, so dictation, models, approvals and everything else work unchanged.
+- Every thread of a project that has a main thread gets the Hub's side panels:
+  - **left**: all projects, each with its threads (main thread first, then Needs you, Working, Recent) and a copy-ID button on each row
+  - **right**: a visual branch map. `main` is the trunk and each thread's worktree branch hangs off it with its state in plain words (not in main yet, has unsaved work, already in main, nothing new) and a lines-changed bar. **Look** opens the thread, **Merge…** opens it with a merge request typed into the message box (nothing is sent until you press send), and **Leave behind** marks the branch as deliberately abandoned (undo with **Bring back**). Below it is the project brief ("What it knows").
+- The companion picture and project direction show only on the main thread. Click the picture to use your own image (kept in this browser only), right-click to reset.
+- Which thread is a project's main thread, and which branches you left behind, are stored in this browser's localStorage (`t3hub:state:v1`).
+
+## Credits
+
+`apps/web/src/hub/companion.webp` is a crop of [Moe Manga Lady](https://commons.wikimedia.org/wiki/File:Moe_Manga_Lady.png) from Wikimedia Commons, released under CC0 (public domain).
 
 ## Staying in sync with upstream
 

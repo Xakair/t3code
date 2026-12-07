@@ -7,7 +7,7 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { Navigate, useNavigate } from "@tanstack/react-router";
 import { MessageCircleIcon } from "lucide-react";
-import { T, useGT, Var } from "gt-react";
+import { T, Var } from "gt-react";
 import { useState } from "react";
 
 import { sortScopedProjectsForSidebar } from "../components/Sidebar.logic";
@@ -19,7 +19,6 @@ import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { cn } from "../lib/utils";
 import { useProjects, useThreadShell, useVisibleThreadShells } from "../state/entities";
 import { buildThreadRouteParams } from "../threadRoutes";
-import companionDefaultImage from "./companion.svg";
 import { COMPANION_ROLE_PROMPT, setCompanionThread, useHubState } from "./hubStore";
 
 /** `/hub`: pick a project and open (or start) its companion thread. */
@@ -29,7 +28,6 @@ export function HubPage({ project: requestedProject }: { readonly project?: stri
   const threads = useVisibleThreadShells();
   const handleNewThread = useNewThreadHandler();
   const navigate = useNavigate();
-  const gt = useGT();
   const [starting, setStarting] = useState(false);
   const [explicitChoice, setExplicitChoice] = useState<string | null>(null);
 
@@ -85,12 +83,6 @@ export function HubPage({ project: requestedProject }: { readonly project?: stri
     <SidebarInset className="h-dvh min-h-0 overflow-hidden">
       {isElectron ? <WorkspacePageHeader electron /> : null}
       <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto scrollbar-gutter-both px-4 py-10">
-        <img
-          src={hub.companionImage ?? companionDefaultImage}
-          alt={gt`Companion`}
-          className="h-56 w-auto select-none object-contain"
-          draggable={false}
-        />
         <div className="max-w-md text-center">
           <h1 className="text-xl font-semibold">
             <T>Hi! What are we working on?</T>
